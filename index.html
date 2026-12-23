@@ -1,0 +1,832 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISFL Dotts Tracker</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 14px;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #f5f5f5;
+    background: linear-gradient(145deg, #071426, #142b49, #071426);
+  }
+
+  .container {
+    max-width: 760px;
+    margin: auto;
+  }
+
+  h1 {
+    text-align: center;
+    color: #ffbd45;
+    font-size: 25px;
+    margin: 8px 0 18px;
+    text-shadow: 0 2px 8px #000;
+  }
+
+  button {
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:active { transform: scale(.96); }
+
+  .packs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 8px;
+    margin-bottom: 12px;
+    background: #4a3510;
+    border: 1px solid #d99b2b;
+    border-radius: 9px;
+  }
+
+  .packs strong {
+    color: #ffcf68;
+    font-size: 15px;
+  }
+
+  .packs input {
+    width: 76px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: bold;
+    color: #fff;
+    background: #241a08;
+    border: 1px solid #d99b2b;
+    border-radius: 5px;
+    padding: 5px;
+  }
+
+  .column-headings {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 7px 5px;
+  }
+
+  .heading-handle {
+    width: 22px;
+    flex: 0 0 22px;
+  }
+
+  .heading-name {
+    width: 50%;
+    min-width: 70px;
+    flex: 0 1 50%;
+  }
+
+  .column-heading {
+    width: 132px;
+    min-width: 132px;
+    flex: 0 0 132px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #dce8f5;
+  }
+
+  .heading-actions {
+    width: 75px;
+    flex: 0 0 75px;
+    margin-left: auto;
+  }
+
+  .counter-row {
+    background: rgba(255,255,255,.075);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    padding: 7px;
+    margin-bottom: 7px;
+  }
+
+  .main-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .drag-handle {
+    color: #b9c6d8;
+    cursor: grab;
+    font-size: 18px;
+    padding: 2px;
+    user-select: none;
+  }
+
+  .name {
+    width: 50%;
+    min-width: 70px;
+    flex: 0 1 50%;
+    text-align: center;
+    padding: 6px 4px;
+    color: white;
+    background: #10243c;
+    border: 1px solid #50647e;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+
+  .counter-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 6px;
+    width: 132px;
+    min-width: 132px;
+    flex: 0 0 132px;
+  }
+
+  .new-box { background: #145b36; }
+  .total-box { background: #174a78; }
+
+  .counter-box input {
+    width: 48px;
+    min-width: 48px;
+    max-width: 72px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 4px;
+    padding: 5px 1px;
+    font-size: 14px;
+    flex: 0 1 auto;
+  }
+
+  .counter-box button {
+    padding: 5px 7px;
+    color: white;
+    font-size: 14px;
+    flex: 0 0 auto;
+  }
+
+  .plus { background: #16834b; }
+  .minus { background: #b63838; }
+
+  .row-actions {
+    display: flex;
+    gap: 3px;
+    margin-left: auto;
+    flex: 0 0 75px;
+  }
+
+  .small-btn {
+    padding: 5px 7px;
+    color: white;
+    background: #344b67;
+  }
+
+  .delete-btn { background: #8e2929; }
+
+  .note-toggle {
+    display: block;
+    margin: 5px 0 0 25px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: #d6e3f2;
+    background: #263d59;
+  }
+
+  .note-area {
+    display: none;
+    margin: 7px 0 2px 25px;
+  }
+
+  .note-area.open { display: block; }
+
+  .note-area textarea {
+    display: block;
+    width: 100%;
+    min-height: 55px;
+    resize: vertical;
+    padding: 7px;
+    color: white;
+    background: #0b1c30;
+    border: 1px solid #50647e;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .note-area textarea::placeholder { color: #9aabc0; }
+
+  .total-row {
+    background: rgba(255,189,69,.13);
+    border: 2px solid #d99b2b;
+    border-radius: 8px;
+    padding: 7px;
+    margin-top: 12px;
+    margin-bottom: 7px;
+  }
+
+  .total-row .name {
+    color: #ffcf68;
+    background: #4a3510;
+    border-color: #d99b2b;
+    cursor: default;
+  }
+
+  .total-row .counter-box input {
+    cursor: default;
+    background: rgba(0,0,0,.35);
+  }
+
+  .total-row .counter-box button {
+    visibility: hidden;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+    margin: 14px 0 5px;
+  }
+
+  .add-btn { background: #167a48; color: white; }
+  .export-btn { background: #23639a; color: white; }
+  .import-btn { background: #7655a3; color: white; }
+  .reset-btn { background: #8e2929; color: white; }
+
+  .disclaimer {
+    text-align: center;
+    color: #b9c6d8;
+    font-size: 11px;
+    margin: 6px 0 14px;
+  }
+
+  #csvFile { display: none; }
+
+  @media (max-width: 520px) {
+    body { padding: 8px; }
+    .main-row { gap: 3px; }
+    .name { width: 34%; min-width: 55px; flex-basis: 34%; font-size: 12px; }
+
+    .counter-box {
+      width: 112px;
+      min-width: 112px;
+      flex-basis: 112px;
+      gap: 2px;
+      padding: 3px;
+    }
+
+    .counter-box input {
+      width: 42px;
+      min-width: 42px;
+      font-size: 12px;
+    }
+
+    .counter-box button { padding: 5px; }
+    .small-btn { padding: 5px; }
+    .drag-handle { font-size: 15px; }
+
+    .row-actions {
+      flex-basis: 66px;
+      gap: 2px;
+    }
+
+    .note-toggle { margin-left: 20px; }
+    .note-area { margin-left: 20px; }
+
+    .column-headings { gap: 3px; padding-left: 5px; padding-right: 5px; }
+    .heading-handle { width: 17px; flex-basis: 17px; }
+    .heading-name { min-width: 55px; flex-basis: 34%; }
+    .column-heading {
+      width: 112px;
+      min-width: 112px;
+      flex-basis: 112px;
+      font-size: 11px;
+    }
+    .heading-actions { width: 66px; flex-basis: 66px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏈 ISFL DOTTS 🏈</h1>
+
+  <div class="packs">
+    <strong>PACKS</strong>
+    <button class="minus" onclick="changePacks(-1)">−</button>
+    <input id="packs" type="number" min="0" step="1" value="0"
+      onchange="setPacks(this.value)">
+    <button class="plus" onclick="changePacks(1)">+</button>
+  </div>
+
+  <div class="column-headings">
+    <div class="heading-handle"></div>
+    <div class="heading-name"></div>
+    <div class="column-heading">New</div>
+    <div class="column-heading">Total</div>
+    <div class="heading-actions"></div>
+  </div>
+
+  <div id="rows"></div>
+  <div id="totals"></div>
+
+  <div class="controls">
+    <button class="add-btn" onclick="addCounter()">＋ Add Row</button>
+    <button class="export-btn" onclick="saveCSV()">Export CSV</button>
+    <button class="import-btn" onclick="document.getElementById('csvFile').click()">Import CSV</button>
+    <button class="reset-btn" onclick="resetAll()">Reset</button>
+    <input id="csvFile" type="file" accept=".csv,text/csv" onchange="loadCSV(event)">
+  </div>
+
+  <div class="disclaimer">
+    state should save automatically to local storage, but export your saves regularly
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "isflDottsOpeningSpree";
+
+let packs = 0;
+let nextId = 1;
+let draggedId = null;
+
+let counters = [
+  { id: nextId++, name: "Counter 1", newCount: 0, total: 0, note: "", noteOpen: false }
+];
+
+function safeNumber(value) {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+
+function saveLocalStorage() {
+  try {
+    const state = {
+      packs,
+      counters: counters.map(c => ({
+        id: c.id,
+        name: c.name,
+        newCount: c.newCount,
+        total: c.total,
+        note: c.note || "",
+        noteOpen: !!c.noteOpen
+      }))
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn("Could not save state to local storage:", error);
+  }
+}
+
+function loadLocalStorage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return false;
+
+    const state = JSON.parse(saved);
+    if (!state || !Array.isArray(state.counters)) return false;
+
+    packs = safeNumber(state.packs);
+
+    counters = state.counters.map(c => ({
+      id: Number.isSafeInteger(c.id) ? c.id : nextId++,
+      name: typeof c.name === "string" ? c.name : "Counter",
+      newCount: safeNumber(c.newCount),
+      total: safeNumber(c.total),
+      note: typeof c.note === "string" ? c.note : "",
+      noteOpen: !!c.noteOpen
+    }));
+
+    nextId = Math.max(1, ...counters.map(c => c.id + 1));
+    return true;
+  } catch (error) {
+    console.warn("Could not load local storage:", error);
+    return false;
+  }
+}
+
+function setPacks(value) {
+  packs = safeNumber(value);
+  document.getElementById("packs").value = packs;
+  saveLocalStorage();
+}
+
+function changePacks(amount) {
+  setPacks(packs + amount);
+}
+
+function updateCounter(id, field, value) {
+  const counter = counters.find(c => c.id === id);
+  if (!counter) return;
+
+  if (field === "name" || field === "note") {
+    counter[field] = value;
+  } else {
+    const newValue = safeNumber(value);
+
+    if (field === "newCount") {
+      const difference = newValue - counter.newCount;
+      counter.newCount = newValue;
+      counter.total = Math.max(0, counter.total + difference);
+    } else {
+      counter[field] = newValue;
+    }
+
+    renderTotals();
+  }
+
+  saveLocalStorage();
+}
+
+function changeCount(id, field, amount) {
+  const counter = counters.find(c => c.id === id);
+  if (!counter) return;
+
+  if (field === "newCount") {
+    const oldNew = counter.newCount;
+    const newValue = Math.max(0, oldNew + amount);
+    const difference = newValue - oldNew;
+
+    counter.newCount = newValue;
+    counter.total = Math.max(0, counter.total + difference);
+  } else {
+    counter[field] = Math.max(0, safeNumber(counter[field]) + amount);
+  }
+
+  render();
+}
+
+function addCounter() {
+  counters.push({
+    id: nextId++,
+    name: "New Counter",
+    newCount: 0,
+    total: 0,
+    note: "",
+    noteOpen: false
+  });
+  render();
+}
+
+function deleteCounter(id) {
+  counters = counters.filter(c => c.id !== id);
+  render();
+}
+
+function toggleNote(id) {
+  const counter = counters.find(c => c.id === id);
+  if (!counter) return;
+  counter.noteOpen = !counter.noteOpen;
+  render();
+}
+
+function resetAll() {
+  if (!confirm("Are you sure you want to reset everything? This will clear all rows, notes, counts, and Packs.")) {
+    return;
+  }
+
+  packs = 0;
+  counters = [
+    { id: nextId++, name: "Counter 1", newCount: 0, total: 0, note: "", noteOpen: false }
+  ];
+
+  render();
+}
+
+function render() {
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+
+  counters.forEach(c => {
+    const row = document.createElement("div");
+    row.className = "counter-row";
+    row.dataset.id = c.id;
+
+    row.addEventListener("dragover", event => event.preventDefault());
+    row.addEventListener("drop", event => handleDrop(event, c.id));
+
+    const main = document.createElement("div");
+    main.className = "main-row";
+
+    const handle = document.createElement("span");
+    handle.className = "drag-handle";
+    handle.textContent = "☷";
+    handle.title = "Drag to reorder";
+    handle.draggable = true;
+    handle.addEventListener("dragstart", event => handleDragStart(event, c.id));
+    handle.addEventListener("dragend", handleDragEnd);
+
+    const name = document.createElement("input");
+    name.className = "name";
+    name.value = c.name;
+    name.title = "Row name";
+    name.addEventListener("change", () => updateCounter(c.id, "name", name.value));
+
+    const newBox = makeCounterBox(c, "newCount", "New", "new-box");
+    const totalBox = makeCounterBox(c, "total", "Total", "total-box");
+
+    const actions = document.createElement("div");
+    actions.className = "row-actions";
+
+    const up = document.createElement("button");
+    up.className = "small-btn";
+    up.textContent = "▲";
+    up.title = "Move up";
+    up.onclick = () => moveCounter(c.id, -1);
+
+    const down = document.createElement("button");
+    down.className = "small-btn";
+    down.textContent = "▼";
+    down.title = "Move down";
+    down.onclick = () => moveCounter(c.id, 1);
+
+    const del = document.createElement("button");
+    del.className = "small-btn delete-btn";
+    del.textContent = "×";
+    del.title = "Delete row";
+    del.onclick = () => deleteCounter(c.id);
+
+    actions.append(up, down, del);
+    main.append(handle, name, newBox, totalBox, actions);
+
+    const noteButton = document.createElement("button");
+    noteButton.className = "note-toggle";
+    noteButton.textContent = c.noteOpen ? "▾ Hide Note" : "▸ Show Note";
+    noteButton.onclick = () => toggleNote(c.id);
+
+    const noteArea = document.createElement("div");
+    noteArea.className = "note-area" + (c.noteOpen ? " open" : "");
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Add a note for this row...";
+    textarea.value = c.note || "";
+    textarea.addEventListener("input", () => {
+      updateCounter(c.id, "note", textarea.value);
+    });
+
+    noteArea.appendChild(textarea);
+    row.append(main, noteButton, noteArea);
+    rows.appendChild(row);
+  });
+
+  document.getElementById("packs").value = packs;
+  renderTotals();
+  saveLocalStorage();
+}
+
+function makeCounterBox(counter, field, label, className) {
+  const box = document.createElement("div");
+  box.className = "counter-box " + className;
+  box.title = label;
+
+  const minus = document.createElement("button");
+  minus.className = "minus";
+  minus.textContent = "−";
+  minus.onclick = () => changeCount(counter.id, field, -1);
+
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "0";
+  input.step = "1";
+  input.value = counter[field];
+  input.setAttribute("aria-label", label + " count");
+  input.addEventListener("change", () => {
+    updateCounter(counter.id, field, input.value);
+    input.value = counter[field];
+  });
+
+  const plus = document.createElement("button");
+  plus.className = "plus";
+  plus.textContent = "+";
+  plus.onclick = () => changeCount(counter.id, field, 1);
+
+  box.append(minus, input, plus);
+  return box;
+}
+
+function renderTotals() {
+  const totalNew = counters.reduce((sum, c) => sum + safeNumber(c.newCount), 0);
+  const totalCount = counters.reduce((sum, c) => sum + safeNumber(c.total), 0);
+
+  const totals = document.getElementById("totals");
+  totals.innerHTML = "";
+
+  const row = document.createElement("div");
+  row.className = "total-row";
+
+  const main = document.createElement("div");
+  main.className = "main-row";
+
+  const spacer = document.createElement("span");
+  spacer.className = "drag-handle";
+  spacer.textContent = "Σ";
+  spacer.title = "Automatic totals";
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = "TOTAL";
+  name.setAttribute("aria-label", "Totals");
+
+  function makeTotalBox(value, className, label) {
+    const box = document.createElement("div");
+    box.className = "counter-box " + className;
+
+    const minus = document.createElement("button");
+    minus.className = "minus";
+    minus.textContent = "−";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = value;
+    input.readOnly = true;
+    input.setAttribute("aria-label", label);
+
+    const plus = document.createElement("button");
+    plus.className = "plus";
+    plus.textContent = "+";
+
+    box.append(minus, input, plus);
+    return box;
+  }
+
+  const newBox = makeTotalBox(totalNew, "new-box", "Total New");
+  const totalBox = makeTotalBox(totalCount, "total-box", "Total Total");
+
+  main.append(spacer, name, newBox, totalBox);
+  row.appendChild(main);
+  totals.appendChild(row);
+}
+
+function moveCounter(id, direction) {
+  const index = counters.findIndex(c => c.id === id);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= counters.length) return;
+
+  [counters[index], counters[target]] = [counters[target], counters[index]];
+  render();
+}
+
+function handleDragStart(event, id) {
+  draggedId = id;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", String(id));
+}
+
+function handleDrop(event, targetId) {
+  event.preventDefault();
+  if (draggedId === null || draggedId === targetId) return;
+
+  const from = counters.findIndex(c => c.id === draggedId);
+  const to = counters.findIndex(c => c.id === targetId);
+
+  if (from < 0 || to < 0) return;
+
+  const [item] = counters.splice(from, 1);
+  counters.splice(to, 0, item);
+
+  draggedId = null;
+  render();
+}
+
+function handleDragEnd() {
+  draggedId = null;
+}
+
+function csvEscape(value) {
+  const s = String(value ?? "");
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        quoted = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+    } else if (ch === ",") {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (ch !== "\r") {
+      field += ch;
+    }
+  }
+
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows;
+}
+
+function saveCSV() {
+  const data = [
+    ["Type", "Name", "New", "Total", "Note"],
+    ["Packs", "Packs", packs, "", ""],
+    ...counters.map(c => [
+      "Counter",
+      c.name,
+      c.newCount,
+      c.total,
+      c.note || ""
+    ])
+  ];
+
+  const csv = data.map(row => row.map(csvEscape).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "ISFL_Dotts_Opening_Spree.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+function loadCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const data = parseCSV(String(reader.result || ""));
+    if (!data.length) return;
+
+    const header = data[0].map(v => v.trim().toLowerCase());
+    const typeIndex = header.indexOf("type");
+    const nameIndex = header.indexOf("name");
+    const newIndex = header.indexOf("new");
+    const totalIndex = header.indexOf("total");
+    const noteIndex = header.indexOf("note");
+
+    if (typeIndex < 0) {
+      alert("This CSV doesn't appear to be a valid ISFL Dotts file.");
+      return;
+    }
+
+    const loaded = [];
+    let loadedPacks = 0;
+
+    data.slice(1).forEach(row => {
+      const type = row[typeIndex] || "";
+
+      if (type.toLowerCase() === "packs") {
+        loadedPacks = safeNumber(row[newIndex]);
+      } else if (type.toLowerCase() === "counter") {
+        loaded.push({
+          id: nextId++,
+          name: row[nameIndex] || "Counter",
+          newCount: safeNumber(row[newIndex]),
+          total: safeNumber(row[totalIndex]),
+          note: noteIndex >= 0 ? (row[noteIndex] || "") : "",
+          noteOpen: false
+        });
+      }
+    });
+
+    packs = loadedPacks;
+    counters = loaded;
+    document.getElementById("packs").value = packs;
+    render();
+    event.target.value = "";
+  };
+
+  reader.readAsText(file);
+}
+
+loadLocalStorage();
+render();
+</script>
+</body>
+</html>
